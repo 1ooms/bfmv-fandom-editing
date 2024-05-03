@@ -1,52 +1,55 @@
 from json import load, dump
+from os import system
+
 from mwcleric.fandom_client import FandomClient
 from mwcleric.auth_credentials import AuthCredentials
 from mwclient import Site
 
 from page_editor import page_editor_main
+from scraper import scraper_main
 
 
-def get_pages():
+def get_songs():
     with open("page_names.json") as f:
-        pages = load(f)
-    return pages
+        songs = load(f)
+    return songs
 
 
-def save_pages(new_pages):
+def save_songs(new_songs):
     with open("page_names.json", "w") as f:
-        dump(new_pages, f, indent=4)
+        dump(new_songs, f, indent=4)
 
 
-def save_page_names(site):
+def save_song_names(site):
     category = site.categories["Songs by Bullet For My Valentine"]
-    pages = get_pages()
-    new_pages = {}
-    number_of_new_pages = 0
-    for page in category:
-        if page.name not in pages.keys():
-            new_pages[page.name] = ""
-            number_of_new_pages += 1
-        elif page.name in pages.keys():
-            new_pages[page.name] = pages.get(page.name)
-    save_pages(new_pages)
-    print(f"Added {number_of_new_pages} page names to the list.")
-    print(f"There are now {len(new_pages)} page names in the list.")
-    return new_pages
+    songs = get_songs()
+    new_songs = {}
+    number_of_new_songs = 0
+    for song in category:
+        if song.name not in songs.keys():
+            new_songs[song.name] = ""
+            number_of_new_songs += 1
+        elif song.name in songs.keys():
+            new_songs[song.name] = songs.get(song.name)
+    save_songs(new_songs)
+    print(f"Added {number_of_new_songs} song names to the list.")
+    print(f"There are now {len(new_songs)} song names in the list.")
+    return new_songs
 
 
-def save_page_ids():
-    pages = get_pages()
-    for page in pages:
-        page_id = input(
-            f"Edit song id for: {page}\n"
-            f"The current id is: {pages[page]}\n"
+def save_song_ids():
+    songs = get_songs()
+    for song in songs:
+        song_id = input(
+            f"Edit song id for: {songs}\n"
+            f"The current id is: {songs[song]}\n"
             f"Enter new id or press enter to skip: ")
-        if page_id == "":
+        if song_id == "":
             pass
         else:
-            pages[page] = page_id
-    save_pages(pages)
-    return pages
+            songs[song] = song_id
+    save_songs(songs)
+    return songs
 
 
 def main():
@@ -55,23 +58,43 @@ def main():
     site = Site(host=url, path="")
     fandom_client = FandomClient(wiki="bfmv", credentials=credentials)
 
-    page_name = "TestPage"
-    # new_section = "this line was edited by a bot."
-    with open("live_section_base.txt", "r") as f:
-        new_section = f.read()
+    songs = get_songs()
+    for song in songs:
+        system("cls")
 
-    # page_editor_main(
-    #     fandom_client=fandom_client,
-    #     site=site,
-    #     page_name=page_name,
-    #     new_section=new_section
-    # )
+        if songs[song] != "":
+            (amount,
+             first_played_date,
+             first_played_location,
+             last_played_date,
+             last_played_location
+             ) = scraper_main(song_id=songs[song])
 
-    pages = save_page_names(site)
-    print(pages)
+            with open("live_section_base.txt", "r") as f:
+                new_section = f.read()
 
-    pages = save_page_ids()
-    print(pages)
+            new_section = new_section.replace("{amount}", amount)
+            new_section = new_section.replace("{first_played_date}", first_played_date)
+            new_section = new_section.replace("{first_played_location}", first_played_location)
+            new_section = new_section.replace("{last_played_date}", last_played_date)
+            new_section = new_section.replace("{last_played_location}", last_played_location)
+
+            page_editor_main(
+                fandom_client=fandom_client,
+                site=site,
+                page_name=song,
+                new_section=new_section
+            )
+        else:
+            with open("never_played_live.txt", "r") as f:
+                new_section = f.read()
+            page_editor_main(
+                fandom_client=fandom_client,
+                site=site,
+                page_name=song,
+                new_section=new_section
+            )
+            print("Song has never been played live.")
 
 
 if __name__ == '__main__':
