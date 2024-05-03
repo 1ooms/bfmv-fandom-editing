@@ -45,12 +45,12 @@ def page_editor_main(fandom_client, site, page_name, new_section):
         keep_lines_input = input("\nEnter lines to keep, separated by commas (no spaces): ")
         line_numbers_to_keep = keep_lines_input.split(",")
         lines_to_keep = []
-        if len(line_numbers_to_keep) > 0:
+        if keep_lines_input != "" and len(line_numbers_to_keep) > 0:
             for line_number in line_numbers_to_keep:
                 lines_to_keep.append(page_text[int(line_number)])
             print(f"Keeping lines {line_numbers_to_keep}")
         else:
-            print("Keeping no lines.")
+            print("Not keeping any lines.")
 
         new_section_final = new_section + "\n\n" + "\n".join(lines_to_keep)
         modify_page(fandom_client, page_to_edit, new_section_final, live_section)
