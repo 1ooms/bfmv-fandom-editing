@@ -1,0 +1,6 @@
+== Live ==
+This song has been played live at least {amount} times.
+* The oldest documented performance was on {old_date} at {old_location}
+* The most recent documented performance on {new_date} at {new_location}
+
+Click [[setlist.fm disclaimer|here]] to see why this information may be inaccurate.
