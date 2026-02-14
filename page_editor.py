@@ -12,7 +12,6 @@ def check_live_section_number(page_text):
     for line in page_text:
         if line.startswith("=="):
             section_headers.append(line)
-    print("Sections: ", section_headers)
     try:
         live_section_index = section_headers.index("== Live ==") + 1
         if live_section_index == len(section_headers):
@@ -52,28 +51,23 @@ def page_editor_main(fandom_client, site, page_name, new_section):
     print("Editing song page: " + page_name + "\n")
     page_to_edit = get_page(site, page_name)
     page_text = page_to_edit.text().split("\n")
-    live_is_last_section, live_section = check_live_section_number(page_text)
+    live_is_last_section, live_section_index = check_live_section_number(page_text)
 
-    if live_section != 0:
-        for index, line in enumerate(page_text):
-            print(f"[{str(index)}] {line}")
-        keep_lines_input = input("\nEnter lines to keep, separated by commas (no spaces): ")
+    if live_section_index != 0:
+        live_section_text = page_to_edit.text(section=live_section_index).split("\n")
         lines_to_keep = []
-        if keep_lines_input != " ":
-            line_numbers_to_keep = keep_lines_input.split(",")
-            if len(line_numbers_to_keep) > 0:
-                for line_number in line_numbers_to_keep:
-                    lines_to_keep.append(page_text[int(line_number)])
-                print(f"Keeping lines {line_numbers_to_keep}")
-        else:
-            print("Not keeping any lines.")
-
         always_keep_lines = []
 
-        if live_is_last_section:
-            for line in page_text:
-                if line.startswith("[[Category:") or line.startswith("<references"):
-                    always_keep_lines.append(line)
+        for line in live_section_text:
+            clean_line = line.strip()
+            if clean_line.startswith("{{Live|") or clean_line.startswith("B"):
+                continue
+            if live_is_last_section and (clean_line.startswith("[[Category:") or clean_line.startswith("Bullet For My Valentine have never played this song live.")):
+                always_keep_lines.append(clean_line)
+                continue
+
+            if clean_line and not clean_line.startswith("=="):
+                lines_to_keep.append(clean_line)
 
         new_section_final = (
                 new_section +
@@ -82,6 +76,6 @@ def page_editor_main(fandom_client, site, page_name, new_section):
                 "\n\n" +
                 "\n".join(always_keep_lines)
         )
-        modify_page(fandom_client, page_to_edit, new_section_final, live_section)
+        modify_page(fandom_client, page_to_edit, new_section_final, live_section_index)
     else:
         print("Skipping song.")
