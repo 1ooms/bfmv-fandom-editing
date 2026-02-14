@@ -22,19 +22,19 @@ def scraper_main(song_id):
     )
 
     list_item_first_played = list_items[3]
-    span1 = list_item_first_played.findNext("span")
-    span2 = span1.findNext("span")
+    span1 = list_item_first_played.find_next("span")
+    span2 = span1.find_next("span")
     span3 = span2.find("span")
-    span4 = span3.findNext("span")
+    span4 = span3.find_next("span")
     span5 = span4.find("span")
     first_played_date = span3.text
     first_played_location = span5.text
 
     list_item_last_played = list_items[4]
-    span1 = list_item_last_played.findNext("span")
-    span2 = span1.findNext("span")
+    span1 = list_item_last_played.find_next("span")
+    span2 = span1.find_next("span")
     span3 = span2.find("span")
-    span4 = span3.findNext("span")
+    span4 = span3.find_next("span")
     span5 = span4.find("span")
     last_played_date = span3.text
     last_played_location = span5.text
