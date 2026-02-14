@@ -1,6 +1,8 @@
+import os
 from json import load, dump
 from os import system
 
+from dotenv import load_dotenv
 from mwcleric.fandom_client import FandomClient
 from mwcleric.auth_credentials import AuthCredentials
 from mwclient import Site
@@ -53,7 +55,12 @@ def save_song_ids():
 
 
 def main():
-    credentials = AuthCredentials(user_file="pine")
+    load_dotenv()
+
+    username = os.getenv("WIKI_USERNAME")
+    password = os.getenv("WIKI_PASSWORD")
+
+    credentials = AuthCredentials(username=username, password=password)
     url = "bfmv.fandom.com/"
     site = Site(host=url, path="")
     fandom_client = FandomClient(wiki="bfmv", credentials=credentials)
