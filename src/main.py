@@ -12,13 +12,13 @@ from scraper import scraper_main
 
 
 def get_songs():
-    with open("page_names.json") as f:
+    with open("./data/page_names.json") as f:
         songs = load(f)
     return songs
 
 
 def save_songs(new_songs):
-    with open("page_names.json", "w") as f:
+    with open("./data/page_names.json", "w") as f:
         dump(new_songs, f, indent=4)
 
 
@@ -77,7 +77,7 @@ def main():
              last_played_location
              ) = scraper_main(song_id=songs[song])
 
-            with open("live_section_base.txt", "r") as f:
+            with open("./models/live_section_base.txt", "r") as f:
                 new_section = f.read()
 
             new_section = new_section.replace("{amount}", amount)
@@ -93,7 +93,7 @@ def main():
                 new_section=new_section
             )
         else:
-            with open("never_played_live.txt", "r") as f:
+            with open("./models/never_played_live.txt", "r") as f:
                 new_section = f.read()
             page_editor_main(
                 fandom_client=fandom_client,
