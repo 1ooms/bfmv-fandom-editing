@@ -1,5 +1,6 @@
 from mwclient import page
 from mwclient.errors import APIError
+import time
 
 
 def get_page(site, page_name):
@@ -35,16 +36,23 @@ def check_live_section_number(page_text):
 def modify_page(fandom_client, page_to_edit, edited_text, section_to_edit):
     summary = 'Bot edit'
 
-    try:
-        fandom_client.save(
-            page=page_to_edit,
-            text=edited_text,
-            summary=summary,
-            section=section_to_edit
-        )
-        print(f"Editing {page_to_edit.page_title} was a success.")
-    except APIError:
-        print(f"Section {section_to_edit} not found.")
+    while True:
+        try:
+            fandom_client.save(
+                page=page_to_edit,
+                text=edited_text,
+                summary=summary,
+                section=section_to_edit
+            )
+            print(f"Editing {page_to_edit.page_title} was a success.")
+            break
+        except APIError as e:
+            if e.code == 'ratelimited':
+                print("Rate limited. Waiting 60 seconds...")
+                time.sleep(60)
+                continue
+            print(f"Section {section_to_edit} not found.")
+            break
 
 
 def page_editor_main(fandom_client, site, page_name, new_section):
