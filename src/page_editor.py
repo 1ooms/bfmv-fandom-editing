@@ -1,5 +1,6 @@
 from mwclient import page
 from mwclient.errors import APIError
+from mwcleric.errors import RetriedLoginAndStillFailed
 import time
 
 
@@ -53,6 +54,12 @@ def modify_page(fandom_client, page_to_edit, edited_text, section_to_edit):
                 continue
             print(f"Section {section_to_edit} not found.")
             break
+        except RetriedLoginAndStillFailed as e:
+            if 'ratelimited' in str(e):
+                print("Rate limited (caught via RetriedLoginAndStillFailed). Waiting 60 seconds...")
+                time.sleep(60)
+                continue
+            raise e
 
 
 def page_editor_main(fandom_client, site, page_name, new_section):
