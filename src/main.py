@@ -1,4 +1,5 @@
 import os
+import sys
 from json import load, dump
 from os import system
 
@@ -67,7 +68,8 @@ def main():
 
     songs = get_songs()
     for song in songs:
-        system("cls")
+        if sys.stdout.isatty():
+            system("cls" if os.name == "nt" else "clear")
 
         if songs[song] != "":
             (amount,
